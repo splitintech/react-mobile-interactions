@@ -1,5 +1,28 @@
 # @splitin/react-mobile-interactions
 
+**Let people swipe between tabs and return through overlays in a predictable order.**
+
+![Project board example with the Activity tab active and a list of recent changes](docs/screenshots/overview.png)
+
+*Example React host using useSwipeableTabs. The project board and styling belong to the demo.*
+
+[Build from source](#development) · [Swipe tabs](#swipe-tabs) · [Overlay history](#overlay-back-layers) · [Edge swipe](#edge-swipe-back) · [Transitions](#route-transition)
+
+## Build a small navigation test
+
+Start with a detail page that has three tabs, a filter sheet and an item dialog. Your application supplies the content, routes and visual design. The hooks coordinate the interactions.
+
+1. Use `useSwipeableTabs` to connect the active tab to your React state. Bind the gesture to the content area and keep visible controls for keyboard and pointer users.
+2. Swipe on open space, then interact with an input or embedded control. Confirm that changing a field leaves the current tab alone.
+3. Register the dialog and sheet with the same back controller. Press Back while both are visible. Close the top layer first and preserve the route until the overlays are gone.
+4. Test the screen edge separately from the middle of the page. If a parent navigator owns back navigation, choose one handler for the gesture.
+
+## Which source should I use?
+
+This checkout contains the earlier browser primitives. Its TypeScript configuration inherits a parent workspace file. If you need a self-contained motion lab or the newer native adapters, see [Moggridge](https://github.com/splitintech/moggridge). The projects share a package name, so check the version and exports before copying an example.
+
+### Package overview
+
 Reusable React primitives for mobile swipe gestures, edge-back navigation, overlay back layers, route transitions, and native-feeling motion presets.
 
 V1 is package-only.
