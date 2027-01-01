@@ -19,37 +19,39 @@ Start with a detail page that has three tabs, a filter sheet and an item dialog.
 
 ## Which source should I use?
 
-This checkout contains the earlier browser primitives. Its TypeScript configuration inherits a parent workspace file. If you need a self-contained motion lab or the newer native adapters, see [Moggridge](https://github.com/splitintech/moggridge). The projects share a package name, so check the version and exports before copying an example.
+This repository contains the legacy React web API. The public npm `latest` dist-tag points to `0.1.0`. Pin that exact version to keep using the published legacy package.
 
-### Package overview
+```sh
+npm install --save-exact @splitin/react-mobile-interactions@0.1.0 framer-motion@12
+```
 
-Reusable React primitives for mobile swipe gestures, edge-back navigation, overlay back layers, route transitions, and native-feeling motion presets.
+Install matching React and React DOM versions. The package declares peer support for React 18 or 19 and Framer Motion 12.
 
-V1 is package-only.
+The corrected standalone source is labeled `0.1.1-legacy.1` in `package.json`. To evaluate this correction, check out the source revision with that version, run `npm ci && npm run build && npm pack`, and install the resulting tarball in your app.
+
+```sh
+npm install --save-exact /path/to/splitin-react-mobile-interactions-0.1.1-legacy.1.tgz framer-motion@12
+```
+
+[Moggridge](https://github.com/splitintech/moggridge) owns ongoing development under the same package name. Its `1.0.0-beta.2` candidate adds web and native adapters while retaining existing root imports. Start migration with the [Moggridge release guide](https://github.com/splitintech/moggridge/blob/main/docs/release.md). Use its exact tarball until the package owner qualifies and publishes that version on npm's `beta` dist-tag.
 
 ## Development
 
-This repository contains source only; build artifacts live in `dist/` after `npm run build` (ignored by git).
+Use Node 24 to reproduce the standalone and packed-consumer checks. Build artifacts live in `dist/`.
 
 ```sh
 git clone https://github.com/splitintech/react-mobile-interactions.git
 cd react-mobile-interactions
-npm install
-npm run build
+npm ci
+npm run typecheck
 npm test
+npm run build
+npm pack --dry-run
+npx playwright install chromium
+npm run test:consumer
 ```
 
-## Install
-
-```sh
-npm install @splitin/react-mobile-interactions framer-motion
-```
-
-Peer dependencies:
-
-- `react`
-- `react-dom`
-- `framer-motion`
+The browser check installs the local tarball into separate React 18 and 19 consumer directories. Pass `-- 18` or `-- 19` to check one React version. On Linux, use `npx playwright install --with-deps chromium` to install system dependencies. For an existing Chrome installation, use `PLAYWRIGHT_CHROMIUM_CHANNEL=chrome npm run test:consumer`.
 
 ## Swipe Tabs
 

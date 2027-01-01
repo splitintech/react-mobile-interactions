@@ -1,6 +1,6 @@
 {
   "name": "@splitin/react-mobile-interactions",
-  "version": "0.1.0",
+  "version": "0.1.1-legacy.1",
   "description": "Reusable React primitives for mobile gestures, native motion, route transitions, and overlay back handling.",
   "keywords": [
     "react",
@@ -43,9 +43,15 @@
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js",
-      "require": "./dist/index.cjs"
+      "import": {
+        "types": "./dist/index.d.ts",
+        "node": "./dist/index.node.js",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
     }
   },
   "files": [
@@ -54,13 +60,12 @@
     "README.md",
     "package.json"
   ],
-  "publishConfig": {
-    "access": "public"
-  },
   "scripts": {
     "build": "tsup",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "test:consumer": "node checks/packed-consumer.mjs"
   },
   "peerDependencies": {
     "framer-motion": "^12.0.0",
@@ -68,10 +73,16 @@
     "react-dom": "^18.0.0 || ^19.0.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.58.0",
     "@testing-library/react": "^16.3.0",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
     "jsdom": "^26.1.0",
     "tsup": "^8.5.0",
     "typescript": "^5.8.3",
+    "vite": "^6.4.0",
     "vitest": "^3.2.4"
-  }
+  },
+  "private": true
 }
