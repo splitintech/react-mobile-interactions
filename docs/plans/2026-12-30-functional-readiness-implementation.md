@@ -1,6 +1,6 @@
 # react-mobile-interactions implementation and acceptance plan
 
-30 December 2026 · Proposed work · [Functional readiness audit](https://github.com/splitintech/react-mobile-interactions/blob/564846315b29278bf1b7cba9131ebcae2cb5e7f4/docs/audits/2026-12-30-functional-readiness.md) · [Planning baseline](https://github.com/splitintech/react-mobile-interactions/commit/564846315b29278bf1b7cba9131ebcae2cb5e7f4).
+30 December 2026 · Implemented 1 January 2027 · [Functional readiness audit](https://github.com/splitintech/react-mobile-interactions/blob/564846315b29278bf1b7cba9131ebcae2cb5e7f4/docs/audits/2026-12-30-functional-readiness.md) · [Planning baseline](https://github.com/splitintech/react-mobile-interactions/commit/564846315b29278bf1b7cba9131ebcae2cb5e7f4).
 
 **Starting point.** Standalone test execution is blocked. The package build passed.
 
@@ -43,15 +43,34 @@ Compare this package’s version and namespace with Moggridge’s later beta. Do
 
 **Acceptance.** A clean consumer using the advertised version passes the acceptance scenario. The release decision and migration note prevent a legacy update from replacing an unintended distribution tag.
 
+## Implementation record
+
+| Step | Evidence |
+| --- | --- |
+| 1. Standalone reproduction | A clean clone at `1b3cb67b97c20322051ee61b4c39174491fb5c30` had no parent TypeScript config. Vitest failed in all six suites before collecting tests. tsup wrote ESM, CommonJS and declarations and reported the missing base. The registry's `0.1.0` artifact contained all four executable and declaration entries and declared the same React 18 or 19 and Framer Motion 12 peer ranges. |
+| 2. Self-contained configuration | The checked-in TypeScript settings preserve automatic JSX and the bundler resolver. tsup keeps its previous Node 16 build target. All six suites pass, including the physical-contact regression, for 23 tests total. A clean `tsc --noEmit` and CI would fail on an unresolved parent config. The package's root export selects `.d.ts` for ESM and `.d.cts` for CommonJS. Node's ESM entry re-exports the CommonJS implementation so mixed-format server rendering shares the same provider context. Vite still consumes the browser ESM bundle. |
+| 3. Packed browser consumer | The check installs the tarball in new React 18.3.1 and React 19.3.1 apps, typechecks both entry formats, loads both Node runtime formats, verifies shared back context in both import directions, and serves a Vite 6.4.6 production build. It uses Chromium touch input and real keyboard events for tabs and back through two overlays to browser history. Chrome initially reported that React's passive touch listener could not cancel scroll. The gesture now cancels horizontal motion in a native non-passive listener and commits each physical contact once. The fixtures use `skipLibCheck` for dependency declarations because Framer Motion 12.43.0 declares conflicting `MotionStyle.pathLength` types with the tested React 18 type stack. Consumer imports and usage still receive strict checking. |
+| 4. Release decision | Retain the existing public `0.1.0` for legacy installs. The standalone correction is a source-only tarball labeled `0.1.1-legacy.1`. Its manifest blocks `npm publish`. [Moggridge](https://github.com/splitintech/moggridge) owns ongoing maintenance for the shared package, with `1.0.0-beta.2` as the qualified-source migration target when its release gates pass. |
+
 ## Verification
 
-- Run all six standalone suites from the external checkout. `npm test`.
-- Build the web package and declarations. `npm run build`.
-- Check the files destined for a consumer. `npm pack --dry-run`.
+```sh
+npm ci
+npm run typecheck
+npm test
+npm run build
+npm pack --dry-run
+npx playwright install chromium
+npm run test:consumer
+```
+
+The [Functional readiness workflow](../../.github/workflows/functional-readiness.yml) runs the standalone checks and separate Chromium jobs for React 18 and 19 on GitHub. Local acceptance used Node 24.13.0 and Chrome 159.0.8154.113. The tarball filename is `splitin-react-mobile-interactions-0.1.1-legacy.1.tgz`.
 
 ## Recovery and handoff
 
-Retain compatibility with existing public imports and the working registry version. If the patch changes gesture semantics, restore the last compatible artifact and keep the configuration fix isolated for retesting.
+Pin `@splitin/react-mobile-interactions@0.1.0` to restore the previous published artifact. Restore the consumer lockfile alongside its package manifest. `0.1.0` was the npm `latest` version on 1 January 2027, and the exact `1.0.0-beta.2` registry query returned HTTP 404.
+
+Moggridge's owner must complete qualification and trusted-publisher setup, approve the signed tag, publish to npm's `beta` dist-tag, and verify a fresh install of the exact beta. The maintainers can advance `latest` through the separate stable-release decision after the required rollout and device checks. [Moggridge release and rollback procedure](https://github.com/splitintech/moggridge/blob/main/docs/release.md).
 
 ## Source and test references
 

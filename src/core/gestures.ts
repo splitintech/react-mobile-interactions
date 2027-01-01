@@ -160,10 +160,8 @@ export function isAtScrollBoundary(
 }
 
 export function triggerHaptic(pattern: number | number[] = 8): void {
-  const vibrate = globalThis.navigator?.vibrate;
-  if (typeof vibrate !== "function") {
-    return;
+  const navigator = globalThis.navigator;
+  if (typeof navigator?.vibrate === "function") {
+    navigator.vibrate(typeof pattern === "number" ? [pattern] : pattern);
   }
-
-  vibrate.call(globalThis.navigator, pattern);
 }
